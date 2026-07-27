@@ -6,7 +6,6 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../shared/models/payment.dart';
 import '../../../../../shared/widgets/order_status_badge.dart';
-import '../../../checkout/presentation/screens/order_success_screen.dart' show paymentStatusLabel;
 import '../providers/orders_providers.dart';
 
 class OrderDetailsScreen extends ConsumerWidget {
@@ -63,7 +62,30 @@ class OrderDetailsScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               const Text('Payment', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
-              Text('${order.payments.first.provider} · ${order.payments.first.status.name}'),
+              Text('${order.payments.first.provider.toUpperCase()} · ${paymentStatusLabel(order.payments.first.status)}'),
+              if (order.payments.first.provider == 'upi' && order.payments.first.status == PaymentStatus.pending) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(alpha: 0.1),
+                    border: Border.all(color: AppColors.warning),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.hourglass_top, size: 18, color: AppColors.warning),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Verifying your UPI payment${order.payments.first.transactionRef != null ? ' — UTR: ${order.payments.first.transactionRef}' : ''}',
+                          style: const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w600, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ],
         ),

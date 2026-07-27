@@ -88,7 +88,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       ),
       bottomNavigationBar: productAsync.maybeWhen(
         data: (product) {
-          final variants = ref.watch(productInventoryProvider(product.id)).valueOrNull ?? const <InventoryItem>[];
+          final variants = ref.watch(productInventoryProvider(product.id)).value ?? const <InventoryItem>[];
           final needsSelection = variants.isNotEmpty && _matchingVariant(variants) == null;
           final outOfStock = !needsSelection && variants.isNotEmpty && (_matchingVariant(variants)?.quantity ?? 0) <= 0;
           final canAdd = !needsSelection && !outOfStock;
