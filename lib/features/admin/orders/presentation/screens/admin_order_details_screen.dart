@@ -5,6 +5,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../shared/models/order.dart';
+import '../../../../../shared/models/payment.dart';
 import '../../../../../shared/repositories/order_repository.dart';
 import '../../../../../shared/widgets/order_status_badge.dart';
 import '../providers/admin_orders_providers.dart';
@@ -62,6 +63,44 @@ class AdminOrderDetailsScreen extends ConsumerWidget {
               ),
             const Divider(height: 32),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('Total'), Text(formatCurrency(order.total), style: const TextStyle(fontWeight: FontWeight.bold))]),
+            if (order.payments.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              const Text('Payment', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              for (final payment in order.payments)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: payment.status == PaymentStatus.pending ? AppColors.warning : AppColors.border),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${payment.provider.toUpperCase()} · ${formatCurrency(payment.amount)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 2),
+                            Text(paymentStatusLabel(payment.status), style: TextStyle(color: payment.status == PaymentStatus.pending ? AppColors.warning : AppColors.textSecondary)),
+                            if (payment.transactionRef != null) Text('UTR: ${payment.transactionRef}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      if (payment.status == PaymentStatus.pending)
+                        FilledButton(
+                          onPressed: () async {
+                            await ref.read(orderRepositoryProvider).verifyPayment(payment.id, order.id);
+                            ref.invalidate(adminOrderDetailProvider(orderId));
+                            ref.invalidate(adminOrdersProvider);
+                          },
+                          child: const Text('Verify'),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
         loading: () => const LoadingView(),
