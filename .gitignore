@@ -46,3 +46,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Flutter SDK cloned by scripts/vercel_build.sh during Vercel builds
+/flutter/
