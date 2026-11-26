@@ -57,7 +57,7 @@ class _AdminInventoryListScreenState extends ConsumerState<AdminInventoryListScr
 
               return ListTile(
                 title: Text(item.product?.name ?? 'Unknown Product'),
-                subtitle: Text('SKU: ${item.product?.sku ?? '-'} | Variants: ${item.variantAttributes.entries.map((e) => '\${e.key}: \${e.value}').join(', ')}'),
+                subtitle: Text('SKU: ${item.product?.sku ?? '-'} | Variants: ${item.variantAttributes.entries.map((e) => '${e.key}: ${e.value}').join(', ')}'),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

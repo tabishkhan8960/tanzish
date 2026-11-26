@@ -5,7 +5,7 @@ import '../../../../../shared/models/inventory.dart';
 final adminInventoryProvider = FutureProvider.autoDispose<List<Inventory>>((ref) async {
   final res = await SupabaseConfig.client
       .from('inventory')
-      .select('*, product:products(name, sku, image_url)')
+      .select('*, product:products(id, name, slug, sku, price)')
       .order('updated_at', ascending: false);
   return (res as List).map((e) => Inventory.fromJson(e)).toList();
 });
