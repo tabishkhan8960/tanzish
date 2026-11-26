@@ -8,6 +8,7 @@ import '../../../../../core/widgets/state_views.dart';
 import '../../../../../shared/models/product.dart';
 import '../../../../../shared/repositories/storefront_repository.dart';
 import '../../../../../shared/widgets/product_card.dart';
+import '../../../../../shared/widgets/share_product.dart';
 import '../../../../../shared/widgets/shop_widgets.dart';
 import '../../../cart/presentation/providers/cart_providers.dart';
 import '../../../home/presentation/providers/home_providers.dart';
@@ -169,6 +170,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16)),
           actions: [
             IconButton(
+              tooltip: 'Share',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () => showShareProductSheet(context, product),
+            ),
+            IconButton(
               icon: Icon(wishlisted ? Icons.favorite : Icons.favorite_border, color: wishlisted ? AppColors.primary : null),
               onPressed: () => ref.read(wishlistControllerProvider.notifier).toggle(product.id),
             ),
@@ -252,6 +258,26 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     style: const TextStyle(color: AppColors.offer, fontWeight: FontWeight.w600),
                   ),
                 ],
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => shareProductOnWhatsApp(context, product),
+                        icon: const Icon(Icons.chat_rounded, color: Color(0xFF25D366), size: 20),
+                        label: const Text('Share on WhatsApp'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    OutlinedButton.icon(
+                      onPressed: () => showShareProductSheet(context, product),
+                      icon: const Icon(Icons.share_outlined, size: 20),
+                      label: const Text('Share'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(110, 44)),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

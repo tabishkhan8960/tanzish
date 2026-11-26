@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../models/product.dart';
+import 'share_product.dart';
 import 'shop_widgets.dart';
 
 class ProductCard extends StatelessWidget {
@@ -63,6 +64,11 @@ class ProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                  Positioned(
+                    top: onWishlistToggle != null ? 44 : 6,
+                    right: 6,
+                    child: ShareIconButton(product: product),
+                  ),
                 ],
               ),
             ),

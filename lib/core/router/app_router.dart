@@ -26,6 +26,11 @@ import 'go_router_refresh_stream.dart';
 const _authPaths = ['/sign-in', '/sign-up', '/forgot-password'];
 
 final goRouterProvider = Provider<GoRouter>((ref) {
+  // Where a signed-out visitor was heading (e.g. a shared /product/<id>
+  // link). They're sent to sign in first, then brought back here instead of
+  // /home once they log in or continue as a guest.
+  String? pendingLocation;
+
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: GoRouterRefreshStream(ref.watch(authRepositoryProvider).authStateChanges),
@@ -43,12 +48,19 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       if (userId == null) {
         if (isAuthPath) return null;
+        if (location.startsWith('/product/')) pendingLocation = state.uri.toString();
+        // Someone arriving from a shared link wants that product, not the
+        // intro slides.
         final seenOnboarding = await ref.read(onboardingSeenProvider.future);
-        if (!seenOnboarding) return isOnboarding ? null : '/onboarding';
+        if (!seenOnboarding && pendingLocation == null) return isOnboarding ? null : '/onboarding';
         return '/sign-in';
       }
 
-      if (isAuthPath || isOnboarding || isSplash) return '/home';
+      if (isAuthPath || isOnboarding || isSplash) {
+        final target = pendingLocation ?? '/home';
+        pendingLocation = null;
+        return target;
+      }
 
       return null;
     },
