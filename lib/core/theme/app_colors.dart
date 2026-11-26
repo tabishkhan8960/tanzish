@@ -21,4 +21,18 @@ class AppColors {
   static const error = Color(0xFFE63950);
 
   static const rating = Color(0xFFFFB800);
+
+  /// Light tint of the primary colour for selected chips and soft badges.
+  static const primaryLight = Color(0xFFFFEDEF);
+
+  /// Deal/discount green: "% off", "You save", in-stock and rating pills.
+  static const offer = Color(0xFF038D63);
+  static const offerLight = Color(0xFFE6F6EF);
+
+  /// Header gradient used behind the home search bar.
+  static const headerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFE63950), Color(0xFFB8233A)],
+  );
 }

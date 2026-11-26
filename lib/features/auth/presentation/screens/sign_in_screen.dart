@@ -19,6 +19,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
+  bool _guestLoading = false;
   String? _error;
 
   @override
@@ -44,6 +45,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       setState(() => _error = _friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _continueAsGuest() async {
+    setState(() {
+      _guestLoading = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).signInAsGuest();
+      // GoRouter's redirect sends the new guest session to /home.
+    } catch (e) {
+      debugPrint('Guest sign-in failed: $e');
+      setState(() => _error = e.toString().toLowerCase().contains('anonymous')
+          ? 'Guest login is not available right now. Please sign up or log in.'
+          : 'Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _guestLoading = false);
     }
   }
 
@@ -98,7 +117,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   const SizedBox(height: 8),
                 ],
                 const SizedBox(height: 8),
-                PrimaryButton(label: 'Login', onPressed: _submit, loading: _loading),
+                PrimaryButton(label: 'Login', onPressed: _guestLoading ? null : _submit, loading: _loading),
+                const SizedBox(height: 12),
+                PrimaryButton(
+                  label: 'Continue as Guest',
+                  outlined: true,
+                  icon: Icons.person_outline,
+                  onPressed: _loading ? null : _continueAsGuest,
+                  loading: _guestLoading,
+                ),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

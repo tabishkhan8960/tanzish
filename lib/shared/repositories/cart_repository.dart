@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -31,7 +33,7 @@ class CartRepository {
         .select('id, quantity')
         .eq('user_id', userId)
         .eq('product_id', productId)
-        .eq('variant_attributes', variantAttributes)
+        .eq('variant_attributes', jsonEncode(variantAttributes))
         .maybeSingle();
 
     if (existing == null) {

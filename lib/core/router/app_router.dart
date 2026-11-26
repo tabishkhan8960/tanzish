@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/data/auth_repository.dart';
-import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
@@ -36,12 +35,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final isOnboarding = location == '/onboarding';
       final isSplash = location == '/splash';
 
-      final authAsync = ref.read(authStateChangesProvider);
-      if (authAsync.isLoading && !authAsync.hasValue) {
-        return isSplash ? null : '/splash';
-      }
-
-      final userId = ref.read(currentUserIdProvider);
+      // Supabase.initialize() has already restored any persisted session
+      // before runApp, so currentUser is authoritative here. Don't gate on
+      // the auth stream's first event: it can fire before the provider is
+      // listening, which left the app stuck on /splash.
+      final userId = ref.read(authRepositoryProvider).currentUser?.id;
 
       if (userId == null) {
         if (isAuthPath) return null;
@@ -64,7 +62,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       // Pushed (full-screen, outside the bottom-nav shell)
       GoRoute(path: '/product/:id', builder: (context, state) => ProductDetailsScreen(productId: state.pathParameters['id']!)),
       GoRoute(path: '/checkout', builder: (context, state) => const CheckoutScreen()),
-      GoRoute(path: '/checkout/success', builder: (context, state) => const OrderSuccessScreen()),
+      GoRoute(path: '/checkout/success', builder: (context, state) => OrderSuccessScreen(orderId: state.uri.queryParameters['orderId'])),
       GoRoute(path: '/orders', builder: (context, state) => const OrdersScreen()),
       GoRoute(path: '/orders/:id', builder: (context, state) => OrderDetailsScreen(orderId: state.pathParameters['id']!)),
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),

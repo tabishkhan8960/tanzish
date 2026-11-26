@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -50,11 +51,34 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         // Email confirmation is required before a session is issued.
         setState(() => _info = 'Check your inbox to confirm your email, then sign in.');
       }
+    } on AuthException catch (e) {
+      debugPrint('Sign-up failed: ${e.statusCode} ${e.message}');
+      setState(() => _error = _friendlySignUpError(e));
     } catch (e) {
+      debugPrint('Sign-up failed: $e');
       setState(() => _error = 'Could not create account. Please try again.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Maps Supabase auth errors (whose message is sometimes a raw JSON body)
+  /// to a short message a customer can act on.
+  String _friendlySignUpError(AuthException e) {
+    final msg = e.message.toLowerCase();
+    if (msg.contains('sending confirmation email') || (msg.contains('email address') && msg.contains('invalid'))) {
+      return 'This email does not exist. Please try another email.';
+    }
+    if (msg.contains('already registered') || msg.contains('already exists')) {
+      return 'An account with this email already exists. Please log in instead.';
+    }
+    if (msg.contains('rate limit')) {
+      return 'Too many attempts. Please wait a few minutes and try again.';
+    }
+    if (msg.contains('password')) {
+      return 'This password is too weak. Please choose a stronger one.';
+    }
+    return 'Could not create account. Please try again.';
   }
 
   @override

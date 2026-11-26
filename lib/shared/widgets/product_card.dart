@@ -2,8 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/formatters.dart';
 import '../models/product.dart';
+import 'shop_widgets.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({
@@ -21,15 +21,12 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -37,72 +34,62 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _ProductImage(url: product.primaryImageUrl),
-                  if (product.isOnSale)
-                    Positioned(
+                  ProductImage(url: product.primaryImageUrl),
+                  if (product.isFeatured)
+                    const Positioned(
                       top: 8,
-                      left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                        decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6)),
-                        child: Text(
-                          '${product.discountPercent}% OFF',
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                        ),
-                      ),
+                      left: 0,
+                      child: _Ribbon(label: 'Bestseller'),
                     ),
                   if (onWishlistToggle != null)
                     Positioned(
-                      top: 4,
-                      right: 4,
-                      child: IconButton(
-                        icon: Icon(
-                          isWishlisted ? Icons.favorite : Icons.favorite_border,
-                          color: isWishlisted ? AppColors.primary : Colors.white,
-                          size: 20,
+                      top: 6,
+                      right: 6,
+                      child: Material(
+                        color: Colors.white,
+                        shape: const CircleBorder(),
+                        elevation: 1,
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: onWishlistToggle,
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
+                              isWishlisted ? Icons.favorite : Icons.favorite_border,
+                              color: isWishlisted ? AppColors.primary : AppColors.textSecondary,
+                              size: 18,
+                            ),
+                          ),
                         ),
-                        onPressed: onWishlistToggle,
                       ),
                     ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (product.brand != null)
+                    Text(
+                      product.brand!.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                    ),
                   Text(
                     product.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: const TextStyle(fontSize: 13, height: 1.25),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.star_rounded, color: AppColors.rating, size: 14),
-                      const SizedBox(width: 2),
-                      Text(product.ratingAvg.toStringAsFixed(1), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(formatCurrency(product.price), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      if (product.isOnSale) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          formatCurrency(product.compareAtPrice!),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  const SizedBox(height: 6),
+                  PriceRow(product: product),
+                  const SizedBox(height: 6),
+                  RatingPill(rating: product.ratingAvg, count: product.ratingCount, compact: true),
+                  const SizedBox(height: 6),
+                  const TagChip(label: 'Cash on Delivery', icon: Icons.payments_outlined),
                 ],
               ),
             ),
@@ -113,24 +100,44 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class _ProductImage extends StatelessWidget {
-  const _ProductImage({this.url});
+class _Ribbon extends StatelessWidget {
+  const _Ribbon({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: const BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.only(topRight: Radius.circular(4), bottomRight: Radius.circular(4)),
+      ),
+      child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+    );
+  }
+}
+
+/// Network product image with a neutral placeholder; shared by cards, cart
+/// and checkout so missing images look the same everywhere.
+class ProductImage extends StatelessWidget {
+  const ProductImage({super.key, this.url, this.fit = BoxFit.cover});
   final String? url;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
     if (url == null || url!.isEmpty) {
       return Container(
-        color: AppColors.background,
+        color: const Color(0xFFF1F1F3),
         child: const Icon(Icons.image_outlined, color: AppColors.textSecondary),
       );
     }
     return CachedNetworkImage(
       imageUrl: url!,
-      fit: BoxFit.cover,
-      placeholder: (context, _) => Container(color: AppColors.background),
+      fit: fit,
+      placeholder: (context, _) => Container(color: const Color(0xFFF1F1F3)),
       errorWidget: (context, _, _) => Container(
-        color: AppColors.background,
+        color: const Color(0xFFF1F1F3),
         child: const Icon(Icons.broken_image_outlined, color: AppColors.textSecondary),
       ),
     );

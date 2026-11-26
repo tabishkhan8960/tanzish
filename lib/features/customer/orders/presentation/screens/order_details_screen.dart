@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../../shared/models/payment.dart';
+import '../../../../../shared/repositories/order_repository.dart' show PaymentMethod;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -61,7 +64,7 @@ class OrderDetailsScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               const Text('Payment', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
-              Text('${order.payments.first.provider} · ${order.payments.first.status.name}'),
+              Text('${PaymentMethod.labelFor(order.payments.first.provider)} · ${order.payments.first.status == PaymentStatus.pending ? (order.payments.first.provider == 'cod' ? 'pay on delivery' : 'verifying') : order.payments.first.status.name}'),
             ],
           ],
         ),

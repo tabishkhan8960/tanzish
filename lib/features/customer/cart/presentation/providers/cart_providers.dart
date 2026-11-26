@@ -55,3 +55,14 @@ final cartItemCountProvider = Provider<int>((ref) {
 final cartSubtotalProvider = Provider<num>((ref) {
   return ref.watch(cartControllerProvider).value?.fold<num>(0, (sum, item) => sum + item.lineTotal) ?? 0;
 });
+
+/// Sum of MRP (compare-at price, or price when there is no MRP) x quantity;
+/// the gap to [cartSubtotalProvider] is the "Discount on MRP".
+final cartMrpTotalProvider = Provider<num>((ref) {
+  return ref.watch(cartControllerProvider).value?.fold<num>(0, (sum, item) {
+        final p = item.product;
+        if (p == null) return sum;
+        return sum + (p.isOnSale ? p.compareAtPrice! : p.price) * item.quantity;
+      }) ??
+      0;
+});

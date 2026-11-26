@@ -3,8 +3,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/supabase_config.dart';
 import '../../core/constants/supabase_tables.dart';
-import '../models/cart_item.dart';
 import '../models/order.dart';
+
+/// Payment options supported by the `place_order` database function.
+enum PaymentMethod {
+  cod('cod', 'Cash on Delivery'),
+  upi('upi', 'UPI');
+
+  const PaymentMethod(this.dbValue, this.label);
+  final String dbValue;
+  final String label;
+
+  static String labelFor(String provider) =>
+      PaymentMethod.values.where((m) => m.dbValue == provider).map((m) => m.label).firstOrNull ?? provider;
+}
 
 const _orderSelect = '*, order_items(*), shipping_address:addresses!shipping_address_id(*), payments(*)';
 
@@ -34,68 +46,26 @@ class OrderRepository {
     return Order.fromJson(row);
   }
 
-  /// Creates an order + its line items from the current cart, then clears the
-  /// cart. Runs client-side (no DB function) since RLS already scopes every
-  /// statement to the authenticated user.
+  /// Places the order through the `place_order` database function, which
+  /// recomputes prices/coupon/delivery fee server-side, checks and reserves
+  /// stock, creates the order, items and a *pending* payment atomically, and
+  /// clears the cart. COD is collected on delivery; UPI is verified by admin.
   Future<Order> placeOrder({
-    required String userId,
-    required List<CartItem> items,
     required String shippingAddressId,
-    required num subtotal,
-    required num shippingFee,
-    required num discount,
-    String? couponId,
+    required String? shippingMethodId,
+    required PaymentMethod paymentMethod,
+    String? couponCode,
+    String? upiTransactionRef,
   }) async {
-    final total = subtotal + shippingFee - discount;
-
-    final orderRow = await _client
-        .from(SupabaseTables.orders)
-        .insert({
-          'user_id': userId,
-          'shipping_address_id': shippingAddressId,
-          'billing_address_id': shippingAddressId,
-          'coupon_id': couponId,
-          'subtotal': subtotal,
-          'shipping_fee': shippingFee,
-          'discount': discount,
-          'total': total,
-        })
-        .select()
-        .single();
-
-    final orderId = orderRow['id'] as String;
-
-    await _client.from(SupabaseTables.orderItems).insert([
-      for (final item in items)
-        {
-          'order_id': orderId,
-          'product_id': item.productId,
-          'product_name': item.product?.name ?? 'Product',
-          'variant_attributes': item.variantAttributes,
-          'unit_price': item.product?.price ?? 0,
-          'quantity': item.quantity,
-          'subtotal': item.lineTotal,
-        },
-    ]);
-
-    await _client.from(SupabaseTables.cart).delete().eq('user_id', userId);
-
-    return fetchOrder(orderId);
-  }
-
-  Future<void> recordPayment({
-    required String orderId,
-    required String provider,
-    required num amount,
-  }) async {
-    await _client.from(SupabaseTables.payments).insert({
-      'order_id': orderId,
-      'provider': provider,
-      'amount': amount,
-      'status': 'paid',
-      'paid_at': DateTime.now().toIso8601String(),
+    final row = await _client.rpc('place_order', params: {
+      'p_shipping_address_id': shippingAddressId,
+      'p_shipping_method_id': shippingMethodId,
+      'p_coupon_code': (couponCode == null || couponCode.trim().isEmpty) ? null : couponCode.trim(),
+      'p_payment_provider': paymentMethod.dbValue,
+      'p_payment_transaction_ref': upiTransactionRef,
     });
-    await _client.from(SupabaseTables.orders).update({'status': 'confirmed'}).eq('id', orderId);
+    final orderId = (row as Map<String, dynamic>)['id'] as String;
+    return fetchOrder(orderId);
   }
 
   Future<void> updateStatus(String orderId, OrderStatus status) async {

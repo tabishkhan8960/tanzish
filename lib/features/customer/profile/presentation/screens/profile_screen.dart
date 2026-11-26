@@ -12,6 +12,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(currentProfileProvider);
+    final isGuest = ref.watch(isGuestProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -26,8 +27,8 @@ class ProfileScreen extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(profile?.fullName ?? 'Your Name', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    Text(profile?.phone ?? '', style: const TextStyle(color: AppColors.textSecondary)),
+                    Text(profile?.fullName ?? (isGuest ? 'Guest' : 'Your Name'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text(profile?.phone ?? (isGuest ? 'Shopping as a guest' : ''), style: const TextStyle(color: AppColors.textSecondary)),
                   ],
                 ),
               ],
@@ -40,9 +41,25 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             _MenuTile(
               icon: Icons.logout,
-              label: 'Sign Out',
+              label: isGuest ? 'Exit Guest Mode' : 'Sign Out',
               color: AppColors.error,
-              onTap: () => ref.read(authRepositoryProvider).signOut(),
+              onTap: () async {
+                if (isGuest) {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Exit guest mode?'),
+                      content: const Text('You will lose access to your guest cart and order history on this device.'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Exit')),
+                      ],
+                    ),
+                  );
+                  if (ok != true) return;
+                }
+                await ref.read(authRepositoryProvider).signOut();
+              },
             ),
           ],
         ),

@@ -20,6 +20,7 @@ class SupabaseTables {
   static const reviews = 'reviews';
   static const notifications = 'notifications';
   static const settings = 'settings';
+  static const shippingMethods = 'shipping_methods';
 }
 
 class SupabaseBuckets {

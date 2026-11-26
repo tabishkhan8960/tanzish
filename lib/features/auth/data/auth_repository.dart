@@ -32,6 +32,25 @@ class AuthRepository {
     );
   }
 
+  /// Signs in as a guest (Supabase anonymous user). The guest gets a real
+  /// user id, so cart/addresses/orders work through the same RLS policies.
+  Future<AuthResponse> signInAsGuest() => _auth.signInAnonymously();
+
+  bool get isGuest => _auth.currentUser?.isAnonymous ?? false;
+
+  /// Saves a guest's contact details collected at checkout: name/phone on
+  /// their profile row, email in user metadata (setting the real auth email
+  /// would trigger a confirmation email).
+  Future<void> saveGuestDetails({
+    required String userId,
+    required String fullName,
+    required String phone,
+    required String email,
+  }) async {
+    await _auth.updateUser(UserAttributes(data: {'full_name': fullName, 'phone': phone, 'contact_email': email}));
+    await updateProfile(userId, {'full_name': fullName, 'phone': phone});
+  }
+
   Future<void> sendPasswordResetEmail(String email) {
     return _auth.resetPasswordForEmail(email);
   }

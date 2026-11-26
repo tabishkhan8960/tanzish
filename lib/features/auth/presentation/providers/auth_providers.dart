@@ -15,6 +15,12 @@ final currentUserIdProvider = Provider<String?>((ref) {
   return authState?.session?.user.id ?? ref.watch(authRepositoryProvider).currentUser?.id;
 });
 
+/// True when the current session is a guest (anonymous) user.
+final isGuestProvider = Provider<bool>((ref) {
+  ref.watch(authStateChangesProvider);
+  return ref.watch(authRepositoryProvider).isGuest;
+});
+
 /// The signed-in user's `profiles` row.
 final currentProfileProvider = FutureProvider<Profile?>((ref) async {
   final userId = ref.watch(currentUserIdProvider);
