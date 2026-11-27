@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/env_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../models/product.dart';
@@ -20,8 +20,8 @@ String? productShareLink(Product product) {
   if (kIsWeb) {
     base = Uri.base.origin + (Uri.base.path.endsWith('/') ? Uri.base.path : '${Uri.base.path}/');
   } else {
-    final configured = dotenv.maybeGet('PUBLIC_SHOP_URL');
-    if (configured == null || configured.isEmpty) return null;
+    final configured = EnvConfig.publicShopUrl;
+    if (configured == null) return null;
     base = configured.endsWith('/') ? configured : '$configured/';
   }
   return '$base#/product/${product.id}';

@@ -161,12 +161,48 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   const SizedBox(height: 10),
                   if (isGuest)
                     SectionCard(
-                      title: 'Contact Details',
-                      trailing: const TagChip(label: 'Guest checkout', color: AppColors.primary),
+                      title: 'How would you like to check out?',
                       child: Form(
                         key: _guestFormKey,
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            const Text('Have an account? Log in to track orders and save addresses.',
+                                style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed: () => context.push('/sign-in?from=/checkout'),
+                                    icon: const Icon(Icons.login_rounded, size: 18),
+                                    label: const Text('Log in'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => context.push('/sign-up?from=/checkout'),
+                                    icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                                    label: const Text('Sign up'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Divider()),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 10),
+                                    child: Text('OR CONTINUE AS GUEST',
+                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                                  ),
+                                  Expanded(child: Divider()),
+                                ],
+                              ),
+                            ),
                             AppTextField(
                               controller: _guestName,
                               hint: 'Full name',

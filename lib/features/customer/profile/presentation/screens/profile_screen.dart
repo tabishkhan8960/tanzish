@@ -27,40 +27,35 @@ class ProfileScreen extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(profile?.fullName ?? (isGuest ? 'Guest' : 'Your Name'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text(isGuest && (profile?.fullName ?? '').isEmpty ? 'Hello, Guest' : (profile?.fullName ?? 'Your Name'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     Text(profile?.phone ?? (isGuest ? 'Shopping as a guest' : ''), style: const TextStyle(color: AppColors.textSecondary)),
                   ],
                 ),
               ],
             ),
+            if (isGuest) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(child: FilledButton(onPressed: () => context.push('/sign-in'), child: const Text('Log in'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: OutlinedButton(onPressed: () => context.push('/sign-up'), child: const Text('Sign up'))),
+                ],
+              ),
+            ],
             const SizedBox(height: 24),
             _MenuTile(icon: Icons.receipt_long_outlined, label: 'My Orders', onTap: () => context.push('/orders')),
             _MenuTile(icon: Icons.favorite_border, label: 'Wishlist', onTap: () => context.push('/wishlist')),
             _MenuTile(icon: Icons.location_on_outlined, label: 'My Addresses', onTap: () => context.push('/addresses')),
             _MenuTile(icon: Icons.notifications_none_rounded, label: 'Notifications', onTap: () => context.push('/notifications')),
             const SizedBox(height: 12),
-            _MenuTile(
-              icon: Icons.logout,
-              label: isGuest ? 'Exit Guest Mode' : 'Sign Out',
-              color: AppColors.error,
-              onTap: () async {
-                if (isGuest) {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('Exit guest mode?'),
-                      content: const Text('You will lose access to your guest cart and order history on this device.'),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-                        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Exit')),
-                      ],
-                    ),
-                  );
-                  if (ok != true) return;
-                }
-                await ref.read(authRepositoryProvider).signOut();
-              },
-            ),
+            if (!isGuest)
+              _MenuTile(
+                icon: Icons.logout,
+                label: 'Sign Out',
+                color: AppColors.error,
+                onTap: () => ref.read(authRepositoryProvider).signOut(),
+              ),
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),

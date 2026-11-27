@@ -6,7 +6,19 @@
   "outputDirectory": "build/web",
   "headers": [
     {
-      "source": "/(index.html|flutter_service_worker.js|flutter_bootstrap.js|version.json)",
+      "source": "/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/main.dart.([a-f0-9]{12}).(js|wasm|mjs)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(icons/.*|favicon.png|canvaskit/.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/(index.html|flutter_service_worker.js|flutter_bootstrap.js|version.json|manifest.json)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ]

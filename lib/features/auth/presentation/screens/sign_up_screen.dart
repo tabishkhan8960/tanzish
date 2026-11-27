@@ -7,9 +7,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../data/auth_repository.dart';
+import 'auth_navigation.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({super.key, this.from});
+
+  /// Where to go after signing up (e.g. /checkout).
+  final String? from;
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
@@ -47,9 +51,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             password: _passwordController.text,
             fullName: _nameController.text.trim(),
           );
-      if (response.session == null && mounted) {
+      if (!mounted) return;
+      if (response.session == null) {
         // Email confirmation is required before a session is issued.
-        setState(() => _info = 'Check your inbox to confirm your email, then sign in.');
+        setState(() => _info = 'Check your inbox to confirm your email, then log in.');
+      } else {
+        finishAuth(context, ref, widget.from);
       }
     } on AuthException catch (e) {
       debugPrint('Sign-up failed: ${e.statusCode} ${e.message}');
@@ -84,6 +91,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(leading: CloseButton(onPressed: () => leaveAuth(context))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -92,7 +100,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 24),
                 Text('Create an account', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 24),
                 AppTextField(
@@ -140,7 +147,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   children: [
                     const Text('I Already Have an Account '),
                     GestureDetector(
-                      onTap: () => context.pop(),
+                      onTap: () => context.pushReplacement(authLocation('/sign-in', widget.from)),
                       child: const Text('Login', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
                     ),
                   ],

@@ -250,7 +250,7 @@ class _CategoryStrip extends ConsumerWidget {
                       child: CircleAvatar(
                         radius: 28,
                         backgroundColor: AppColors.primaryLight,
-                        backgroundImage: c.imageUrl != null ? CachedNetworkImageProvider(c.imageUrl!) : null,
+                        backgroundImage: c.imageUrl != null ? CachedNetworkImageProvider(optimizedImageUrl(c.imageUrl!, 200), maxWidth: 200) : null,
                         child: c.imageUrl == null ? const Icon(Icons.category_outlined, color: AppColors.primary) : null,
                       ),
                     ),

@@ -33,4 +33,26 @@ printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON
 flutter config --no-analytics --enable-web
 flutter --version
 flutter pub get
-flutter build web --release
+
+# --wasm: browsers with WebAssembly GC (Chrome, Edge, Firefox, new Safari)
+# get the faster, smaller skwasm renderer; others fall back to JavaScript
+# automatically. Config is compiled in (--dart-define) so the app does not
+# have to download .env before it can start.
+flutter build web --release --wasm \
+  --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+  --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+  ${PUBLIC_SHOP_URL:+--dart-define=PUBLIC_SHOP_URL="$PUBLIC_SHOP_URL"}
+
+# Fingerprint the big app files (main.dart.<hash>.js/.wasm/.mjs) so browsers
+# can cache them for a year (see vercel.json); a new deploy gets new names.
+cd build/web
+for f in main.dart.js main.dart.wasm main.dart.mjs; do
+  [ -f "$f" ] || continue
+  hash="$(sha256sum "$f" | cut -c1-12)"
+  ext="${f##*.}"
+  hashed="main.dart.$hash.$ext"
+  mv "$f" "$hashed"
+  sed -i "s/\"$f\"/\"$hashed\"/g" flutter_bootstrap.js
+  echo "$f -> $hashed"
+done
+cd - > /dev/null

@@ -138,14 +138,46 @@ class ProductImage extends StatelessWidget {
         child: const Icon(Icons.image_outlined, color: AppColors.textSecondary),
       );
     }
-    return CachedNetworkImage(
-      imageUrl: url!,
-      fit: fit,
-      placeholder: (context, _) => Container(color: const Color(0xFFF1F1F3)),
-      errorWidget: (context, _, _) => Container(
-        color: const Color(0xFFF1F1F3),
-        child: const Icon(Icons.broken_image_outlined, color: AppColors.textSecondary),
-      ),
+    // Download and decode the image at the size it is shown, not its full
+    // resolution: smaller files, less memory, smoother scrolling on phones.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = imageWidthBucket(constraints.maxWidth * MediaQuery.devicePixelRatioOf(context));
+        return CachedNetworkImage(
+          imageUrl: optimizedImageUrl(url!, width),
+          memCacheWidth: width,
+          fit: fit,
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (context, _) => Container(color: const Color(0xFFF1F1F3)),
+          errorWidget: (context, _, _) => Container(
+            color: const Color(0xFFF1F1F3),
+            child: const Icon(Icons.broken_image_outlined, color: AppColors.textSecondary),
+          ),
+        );
+      },
     );
   }
+}
+
+/// Rounds a pixel width up to a few fixed sizes, so the same image shown in
+/// slightly different places reuses one download and one cache entry.
+int imageWidthBucket(double pixels) {
+  if (!pixels.isFinite || pixels <= 0) return 800;
+  for (final b in const [200, 400, 600, 800, 1200]) {
+    if (pixels <= b) return b;
+  }
+  return 1600;
+}
+
+/// Asks image CDNs for a resized, modern-format (WebP/AVIF) version.
+/// Unsplash does this through URL parameters; other URLs are returned as-is.
+String optimizedImageUrl(String url, int width) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.host != 'images.unsplash.com') return url;
+  return uri.replace(queryParameters: {
+    ...uri.queryParameters,
+    'w': '$width',
+    'q': '75',
+    'auto': 'format',
+  }).toString();
 }

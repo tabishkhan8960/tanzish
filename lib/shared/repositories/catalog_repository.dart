@@ -16,6 +16,18 @@ class CatalogRepository {
 
   final SupabaseClient _client;
 
+  /// Products already downloaded by a list (home, search, similar). Opening
+  /// one of them shows its page instantly instead of fetching it again.
+  /// Prices are re-checked by the server when an order is placed.
+  final Map<String, Product> _productCache = {};
+
+  List<Product> _remember(List<Product> products) {
+    for (final p in products) {
+      _productCache[p.id] = p;
+    }
+    return products;
+  }
+
   Future<List<Category>> fetchCategories({bool activeOnly = true}) async {
     var query = _client.from(SupabaseTables.categories).select();
     if (activeOnly) query = query.eq('is_active', true);
@@ -48,12 +60,14 @@ class CatalogRepository {
       query = query.ilike('name', '%${search.trim()}%');
     }
     final rows = await query.order('created_at', ascending: false).range(offset, offset + limit - 1);
-    return rows.map(Product.fromJson).toList();
+    return _remember(rows.map(Product.fromJson).toList());
   }
 
-  Future<Product> fetchProduct(String id) async {
+  Future<Product> fetchProduct(String id, {bool useCache = true}) async {
+    final cached = useCache ? _productCache[id] : null;
+    if (cached != null) return cached;
     final row = await _client.from(SupabaseTables.products).select(productSelect).eq('id', id).single();
-    return Product.fromJson(row);
+    return _productCache[id] = Product.fromJson(row);
   }
 
   Future<List<Product>> fetchSimilarProducts(Product product, {int limit = 10}) async {
@@ -64,7 +78,7 @@ class CatalogRepository {
         .eq('category_id', product.categoryId ?? '')
         .neq('id', product.id)
         .limit(limit);
-    return rows.map(Product.fromJson).toList();
+    return _remember(rows.map(Product.fromJson).toList());
   }
 
   Future<List<Review>> fetchReviews(String productId) async {
