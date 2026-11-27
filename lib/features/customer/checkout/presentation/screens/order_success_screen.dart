@@ -46,7 +46,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                 const Text('Order placed!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
                 const SizedBox(height: 6),
                 const Text(
-                  'Thank you for shopping with ShopHub. We will notify you when it ships.',
+                  'Thank you for shopping with Tanzishkhan Brands. We will notify you when it ships.',
                   style: TextStyle(color: AppColors.textSecondary),
                   textAlign: TextAlign.center,
                 ),

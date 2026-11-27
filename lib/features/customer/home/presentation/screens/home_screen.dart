@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/widgets/brand_logo.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../shared/models/product.dart';
 import '../../../../../shared/widgets/product_card.dart';
@@ -133,9 +134,9 @@ class _HomeHeader extends ConsumerWidget {
       flexibleSpace: Container(decoration: const BoxDecoration(gradient: AppColors.headerGradient)),
       title: const Row(
         children: [
-          Icon(Icons.storefront_rounded, color: Colors.white, size: 26),
-          SizedBox(width: 6),
-          Text('ShopHub', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: -0.5)),
+          BrandLogo.markLight(height: 30),
+          SizedBox(width: 8),
+          Text('TANZISHKHAN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 18, letterSpacing: 2)),
         ],
       ),
       actions: [

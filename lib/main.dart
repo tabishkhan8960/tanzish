@@ -27,7 +27,7 @@ class ShopHubApp extends ConsumerWidget {
     final router = ref.watch(goRouterProvider);
 
     return MaterialApp.router(
-      title: 'ShopHub',
+      title: 'Tanzishkhan Brands',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: router,

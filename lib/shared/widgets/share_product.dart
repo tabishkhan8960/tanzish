@@ -29,7 +29,7 @@ String? productShareLink(Product product) {
 
 String productShareText(Product product) {
   final deal = product.isOnSale ? ' (${product.discountPercent}% off)' : '';
-  return 'Check out ${product.name} on ShopHub for ${formatCurrency(product.price)}$deal!';
+  return 'Check out ${product.name} on Tanzishkhan Brands for ${formatCurrency(product.price)}$deal!';
 }
 
 /// Opens the "Share this product" sheet: WhatsApp, Facebook, X, Telegram,
