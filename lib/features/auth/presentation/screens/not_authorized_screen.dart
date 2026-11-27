@@ -25,7 +25,7 @@ class NotAuthorizedScreen extends ConsumerWidget {
                 Text('Admin access required', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 const Text(
-                  "This account doesn't have admin access. Sign in with an admin account, or use the ShopHub customer app instead.",
+                  "This account doesn't have admin access. Sign in with an admin account, or use the Tanzishkhan Brands customer app instead.",
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary),
                 ),

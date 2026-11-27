@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../../core/widgets/brand_logo.dart';
 
 class _AdminNavItem {
   const _AdminNavItem(this.icon, this.label, this.path);
@@ -62,7 +63,7 @@ class AdminShell extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('ShopHub Admin')),
+      appBar: AppBar(title: const BrandLogo.mark(height: 32), centerTitle: true),
       drawer: Drawer(child: sidebar),
       body: child,
     );
@@ -85,13 +86,7 @@ class _Sidebar extends ConsumerWidget {
           const SizedBox(height: 20),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                Icon(Icons.storefront_rounded, color: AppColors.primary),
-                SizedBox(width: 8),
-                Text('ShopHub', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              ],
-            ),
+            child: Center(child: BrandLogo.full(height: 72)),
           ),
           const SizedBox(height: 24),
           Expanded(
