@@ -111,7 +111,9 @@ class ProductImageManager extends ChangeNotifier {
     try {
       final storage = SupabaseConfig.client.storage.from(SupabaseBuckets.productImages);
       final path = '${const Uuid().v4()}.jpg';
-      await storage.uploadBinary(path, entry.bytes!, fileOptions: const FileOptions(contentType: 'image/jpeg'));
+      // Each upload gets a new random name and is never changed, so browsers
+      // may cache it for a year instead of re-downloading it on every visit.
+      await storage.uploadBinary(path, entry.bytes!, fileOptions: const FileOptions(contentType: 'image/jpeg', cacheControl: '31536000'));
       entry.remoteUrl = storage.getPublicUrl(path);
       entry.status = ImageEntryStatus.uploaded;
     } catch (e) {
